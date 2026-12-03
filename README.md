@@ -3,161 +3,395 @@
 
 # Sidka Telegram Worker
 
-**A lightweight serverless bridge between your website and Telegram.**
+**A lightweight serverless solution for connecting websites to Telegram.**
 
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Telegram](https://img.shields.io/badge/Telegram-Bot%20API-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://core.telegram.org/bots/api)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Telegram](https://img.shields.io/badge/Telegram-Bot%20API-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://core.telegram.org/bots/api)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-[🇺🇸 English](#english) · [🇮🇷 فارسی](#فارسی)
+[🇺🇸 English](#-english) | [🇮🇷 فارسی](#-persian)
 
 </div>
 
 ---
 
+<a id="english"></a>
+
 ## 🇺🇸 English
 
-### About
+### 📌 Overview
 
-Sidka Telegram Worker is a lightweight Cloudflare Worker designed to connect website forms with Telegram.
+**Sidka Telegram Worker** is a lightweight serverless project built with Cloudflare Workers.
 
-It provides a simple endpoint for forwarding text messages and image uploads to a configured Telegram chat, without requiring a traditional backend server.
+It acts as a bridge between a website and Telegram, allowing website forms to send text messages and image attachments directly to a configured Telegram chat.
 
-### Features
+Designed for simple integrations such as contact forms, support tickets and payment receipt submissions.
+
+### ✨ Features
 
 - **Telegram Integration** — Forward website submissions directly to Telegram.
-- **Image Support** — Upload and forward images through Telegram Bot API.
-- **Text Support** — Handle text-only messages and support requests.
-- **CORS Handling** — Restrict browser requests to an allowed origin.
-- **Rate Limiting** — IP-based request limiting using Cloudflare KV.
-- **File Validation** — Enforce a maximum image size.
-- **Request Timeout** — Prevent Telegram requests from running indefinitely.
-- **Serverless** — Runs on Cloudflare Workers.
+- **Image Uploads** — Send images using Telegram Bot API.
+- **Text Messages** — Handle text-only form submissions.
+- **CORS Handling** — Restrict browser requests to an allowed website origin.
+- **IP-based Rate Limiting** — Limit requests using Cloudflare KV.
+- **File Size Validation** — Reject images larger than 10 MB.
+- **Request Timeout** — Abort Telegram requests after 30 seconds.
+- **Automatic Rate Limit Recovery** — Release rate-limit entries when message delivery fails.
+- **Serverless Architecture** — Runs on Cloudflare's global network without a traditional backend server.
 
-### Tech Stack
+### 🛠️ Tech Stack
 
-- JavaScript
-- Cloudflare Workers
-- Cloudflare KV
-- Telegram Bot API
+| Technology | Purpose |
+|---|---|
+| JavaScript | Core application logic |
+| Cloudflare Workers | Serverless runtime |
+| Cloudflare KV | Rate-limit storage |
+| Telegram Bot API | Message and image delivery |
 
-### Configuration
+### 📁 Project Structure
 
-The Worker uses the following environment bindings:
-
-```env
-BOT_TOKEN=your_telegram_bot_token
-CHAT_ID=your_telegram_chat_id
+```text
+Sidka-Telegram-Worker/
+│
+├── src/
+│   └── index.js
+│
+├── wrangler.toml
+├── .gitignore
+├── LICENSE
+└── README.md
 ```
 
-`RATE_LIMIT` must be configured as a Cloudflare KV namespace binding.
+### 🚀 Getting Started
 
-### Deployment
+#### 1. Clone the repository
 
-1. Create a Cloudflare Worker.
-2. Add the required environment variables and secrets.
-3. Create and bind a KV namespace named `RATE_LIMIT`.
-4. Add your website origin to the allowed-origin configuration.
-5. Deploy the Worker.
+```bash
+git clone https://github.com/AmirXplus/Sidka-Telegram-Worker.git
+cd Sidka-Telegram-Worker
+```
 
-### Usage
+You can also download the repository as a ZIP file from GitHub.
 
-Send a `POST` request using `multipart/form-data`.
+#### 2. Install dependencies
 
-| Field | Description |
+Make sure Node.js and npm are installed.
+
+```bash
+npm install -D wrangler
+```
+
+#### 3. Configure environment variables
+
+The Worker requires the following configuration:
+
+| Name | Type | Description |
+|---|---|---|
+| `BOT_TOKEN` | Secret | Telegram bot token |
+| `CHAT_ID` | Variable | Destination Telegram chat ID |
+| `RATE_LIMIT` | KV Namespace | Request rate-limit storage |
+
+Set your Telegram bot token:
+
+```bash
+npx wrangler secret put BOT_TOKEN
+```
+
+Set the destination chat ID:
+
+```bash
+npx wrangler secret put CHAT_ID
+```
+
+Create a KV namespace:
+
+```bash
+npx wrangler kv namespace create RATE_LIMIT
+```
+
+Add the returned namespace ID to your Wrangler configuration.
+
+#### 4. Configure Wrangler
+
+Create a `wrangler.toml` file:
+
+```toml
+name = "sidka-telegram-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-04"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "YOUR_KV_NAMESPACE_ID"
+```
+
+Replace the placeholder with your actual KV namespace ID.
+
+#### 5. Run locally
+
+```bash
+npx wrangler dev
+```
+
+Wrangler starts a local development server for testing your Worker.
+
+### ⚙️ Configuration
+
+The allowed website origin is configured inside the Worker:
+
+```javascript
+const ALLOWED = "https://sidkashop.us.ci";
+```
+
+Update this value if you want to authorize a different website origin.
+
+The current request restrictions are:
+
+| Setting | Value |
+|---|---|
+| Allowed origin | `https://sidkashop.us.ci` |
+| HTTP methods | `POST`, `OPTIONS` |
+| Maximum image size | 10 MB |
+| Rate limit | 1 request per IP / 60 seconds |
+| Telegram timeout | 30 seconds |
+| Request format | `multipart/form-data` |
+
+### 📡 API
+
+The Worker accepts `POST` requests with `multipart/form-data`.
+
+| Parameter | Description |
 |---|---|
 | `caption` | Message text |
 | `photo` | Optional image attachment |
 
-The Worker automatically forwards the submission using the appropriate Telegram Bot API method.
+The Worker uses Telegram's `sendMessage` method for text submissions and `sendPhoto` when an image is provided.
 
-### Security
+### 🌐 Deployment
 
-- Keep bot credentials private.
-- Configure secrets through Cloudflare.
-- Validate uploaded files and request sizes.
-- Do not rely on CORS as an authentication mechanism.
-- Apply additional protection to publicly accessible endpoints.
+Deploy your Worker using Wrangler:
 
-### License
+```bash
+npx wrangler deploy
+```
 
-This project is licensed under the MIT License.
+After deployment, use the generated Worker URL in your website's form submission requests.
+
+### 🔒 Security
+
+- Store bot credentials using Cloudflare Secrets.
+- Never expose your Telegram bot token in client-side code.
+- Keep your KV namespace properly configured.
+- Validate uploaded file types and request sizes.
+- CORS restrictions alone do not provide authentication.
+- Consider additional abuse protection for publicly accessible endpoints.
+
+### 🤝 Contributing
+
+Contributions, suggestions and improvements are welcome.
+
+1. Fork the repository.
+2. Create a new branch.
+3. Commit your changes.
+4. Open a Pull Request.
+
+### 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 
+<a id="persian"></a>
+
 ## 🇮🇷 فارسی
 
-### درباره پروژه
+### 📌 درباره پروژه
 
-**Sidka Telegram Worker** یک واسط سبک و بدون نیاز به سرور اختصاصی است که با استفاده از Cloudflare Workers ساخته شده است.
+**Sidka Telegram Worker** یک پروژه سبک و Serverless است که با استفاده از Cloudflare Workers توسعه داده شده است.
 
-این پروژه امکان اتصال فرم‌های سایت به تلگرام را فراهم می‌کند و اطلاعات متنی و تصاویر ارسالی را مستقیماً به چت مشخص‌شده در تلگرام انتقال می‌دهد.
+این پروژه به‌عنوان یک پل ارتباطی بین سایت و تلگرام عمل می‌کند و امکان ارسال پیام‌های متنی و تصاویر دریافتی از فرم‌های سایت را مستقیماً به یک چت مشخص در تلگرام فراهم می‌کند.
 
-### امکانات
+این Worker برای کاربردهایی مانند فرم تماس، تیکت پشتیبانی و ارسال تصاویر رسید پرداخت طراحی شده است.
+
+### ✨ امکانات
 
 - **اتصال به تلگرام** — انتقال مستقیم اطلاعات فرم‌های سایت به تلگرام.
-- **پشتیبانی از تصویر** — ارسال تصاویر از طریق Telegram Bot API.
-- **پشتیبانی از متن** — دریافت و ارسال پیام‌های متنی و درخواست‌های پشتیبانی.
+- **آپلود تصویر** — ارسال تصاویر از طریق Telegram Bot API.
+- **ارسال پیام متنی** — پشتیبانی از درخواست‌های متنی بدون فایل.
 - **مدیریت CORS** — محدودسازی درخواست‌های مرورگر به دامنه مجاز.
-- **Rate Limiting** — محدودیت درخواست بر اساس IP با استفاده از Cloudflare KV.
-- **اعتبارسنجی فایل** — کنترل حداکثر حجم تصویر.
-- **مدیریت Timeout** — جلوگیری از انتظار نامحدود برای پاسخ تلگرام.
-- **Serverless** — اجرا روی زیرساخت Cloudflare Workers.
+- **محدودیت بر اساس IP** — کنترل تعداد درخواست‌ها با استفاده از Cloudflare KV.
+- **اعتبارسنجی حجم فایل** — جلوگیری از ارسال تصاویر بزرگ‌تر از ۱۰ مگابایت.
+- **مدیریت Timeout** — توقف درخواست‌های تلگرام پس از ۳۰ ثانیه.
+- **بازیابی محدودیت درخواست** — آزادسازی محدودیت در صورت شکست ارسال پیام.
+- **معماری Serverless** — اجرا روی زیرساخت Cloudflare بدون نیاز به سرور اختصاصی.
 
-### تکنولوژی‌ها
+### 🛠️ تکنولوژی‌ها
 
-- JavaScript
-- Cloudflare Workers
-- Cloudflare KV
-- Telegram Bot API
+| تکنولوژی | کاربرد |
+|---|---|
+| JavaScript | منطق اصلی پروژه |
+| Cloudflare Workers | اجرای Serverless |
+| Cloudflare KV | ذخیره اطلاعات محدودیت درخواست |
+| Telegram Bot API | ارسال پیام و تصویر |
 
-### تنظیمات
+### 📁 ساختار پروژه
 
-پروژه از متغیرهای محیطی زیر استفاده می‌کند:
-
-```env
-BOT_TOKEN=your_telegram_bot_token
-CHAT_ID=your_telegram_chat_id
+```text
+Sidka-Telegram-Worker/
+│
+├── src/
+│   └── index.js
+│
+├── wrangler.toml
+├── .gitignore
+├── LICENSE
+└── README.md
 ```
 
-همچنین باید یک KV Namespace با نام `RATE_LIMIT` در Cloudflare ایجاد و به Worker متصل شود.
+### 🚀 راه‌اندازی
 
-### راه‌اندازی
+#### ۱. دریافت پروژه
 
-1. یک Worker در Cloudflare ایجاد کنید.
-2. متغیرهای محیطی و Secretهای موردنیاز را تنظیم کنید.
-3. یک KV Namespace با نام `RATE_LIMIT` بسازید و به پروژه متصل کنید.
-4. دامنه مجاز سایت را در تنظیمات CORS قرار دهید.
-5. Worker را Deploy کنید.
+```bash
+git clone https://github.com/AmirXplus/Sidka-Telegram-Worker.git
+cd Sidka-Telegram-Worker
+```
 
-### نحوه استفاده
+همچنین می‌توانید پروژه را به‌صورت ZIP از GitHub دریافت کنید.
 
-درخواست‌ها باید با متد `POST` و فرمت `multipart/form-data` ارسال شوند.
+#### ۲. نصب پیش‌نیازها
 
-| فیلد | توضیحات |
+ابتدا مطمئن شوید Node.js و npm روی سیستم نصب هستند.
+
+```bash
+npm install -D wrangler
+```
+
+#### ۳. تنظیم متغیرهای محیطی
+
+پروژه به تنظیمات زیر نیاز دارد:
+
+| نام | نوع | توضیحات |
+|---|---|---|
+| `BOT_TOKEN` | Secret | توکن ربات تلگرام |
+| `CHAT_ID` | Variable | شناسه چت مقصد |
+| `RATE_LIMIT` | KV Namespace | فضای ذخیره محدودیت درخواست |
+
+ثبت توکن ربات:
+
+```bash
+npx wrangler secret put BOT_TOKEN
+```
+
+ثبت شناسه چت مقصد:
+
+```bash
+npx wrangler secret put CHAT_ID
+```
+
+ساخت KV Namespace:
+
+```bash
+npx wrangler kv namespace create RATE_LIMIT
+```
+
+شناسه دریافتی را در تنظیمات Wrangler قرار دهید.
+
+#### ۴. تنظیم Wrangler
+
+فایل `wrangler.toml` را ایجاد کنید:
+
+```toml
+name = "sidka-telegram-worker"
+main = "src/index.js"
+compatibility_date = "2026-12-04"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "YOUR_KV_NAMESPACE_ID"
+```
+
+مقدار نمونه را با شناسه واقعی KV Namespace جایگزین کنید.
+
+#### ۵. اجرای محلی
+
+```bash
+npx wrangler dev
+```
+
+با اجرای این دستور، محیط محلی برای تست Worker در دسترس قرار می‌گیرد.
+
+### ⚙️ تنظیمات
+
+دامنه مجاز در داخل کد Worker مشخص شده است:
+
+```javascript
+const ALLOWED = "https://sidkashop.us.ci";
+```
+
+در صورت تغییر دامنه سایت، این مقدار را نیز به‌روزرسانی کنید.
+
+محدودیت‌های فعلی درخواست:
+
+| تنظیم | مقدار |
+|---|---|
+| دامنه مجاز | `https://sidkashop.us.ci` |
+| متدهای HTTP | `POST` و `OPTIONS` |
+| حداکثر حجم تصویر | ۱۰ مگابایت |
+| محدودیت درخواست | یک درخواست به ازای هر IP در ۶۰ ثانیه |
+| Timeout تلگرام | ۳۰ ثانیه |
+| فرمت درخواست | `multipart/form-data` |
+
+### 📡 API
+
+Worker درخواست‌ها را با متد `POST` و فرمت `multipart/form-data` دریافت می‌کند.
+
+| پارامتر | توضیحات |
 |---|---|
 | `caption` | متن پیام |
 | `photo` | تصویر اختیاری |
 
-Worker با توجه به اطلاعات دریافتی، از متد مناسب Telegram Bot API برای ارسال پیام استفاده می‌کند.
+در صورت ارسال متن، از متد `sendMessage` و در صورت وجود تصویر، از متد `sendPhoto` تلگرام استفاده می‌شود.
 
-### امنیت
+### 🌐 استقرار
 
-- اطلاعات ورود ربات را محرمانه نگه دارید.
-- از Cloudflare Secrets برای ذخیره توکن استفاده کنید.
-- فایل‌های ارسالی و حجم درخواست را اعتبارسنجی کنید.
-- CORS را جایگزین احراز هویت در نظر نگیرید.
-- برای Endpointهای عمومی، لایه‌های محافظتی بیشتری در نظر بگیرید.
+برای انتشار Worker از دستور زیر استفاده کنید:
 
-### لایسنس
+```bash
+npx wrangler deploy
+```
 
-این پروژه تحت مجوز MIT منتشر شده است.
+پس از استقرار، آدرس Worker را در درخواست‌های فرم سایت خود قرار دهید.
+
+### 🔒 امنیت
+
+- اطلاعات ورود ربات را با Cloudflare Secrets نگهداری کنید.
+- توکن ربات را در کد سمت کاربر قرار ندهید.
+- KV Namespace را به‌درستی پیکربندی کنید.
+- نوع و حجم فایل‌های ارسالی را اعتبارسنجی کنید.
+- محدودیت CORS به‌تنهایی جایگزین احراز هویت نیست.
+- برای Endpointهای عمومی، محافظت بیشتری در برابر سوءاستفاده در نظر بگیرید.
+
+### 🤝 مشارکت
+
+از پیشنهادها، گزارش مشکلات و مشارکت در توسعه پروژه استقبال می‌شود.
+
+1. ریپازیتوری را Fork کنید.
+2. یک Branch جدید بسازید.
+3. تغییرات خود را Commit کنید.
+4. یک Pull Request ارسال کنید.
+
+### 📄 مجوز
+
+این پروژه تحت مجوز [MIT License](LICENSE) منتشر شده است.
 
 ---
 
 <div align="center">
 
-**Developed by [AmirXplus](https://github.com/AmirXplus)**
+**Developed with care by [AmirXplus](https://github.com/AmirXplus)**
+
+[GitHub](https://github.com/AmirXplus) · [Sidka Shop](https://sidkashop.us.ci)
 
 </div>
