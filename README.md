@@ -22,7 +22,7 @@ A lightweight and secure bridge between your website and Telegram.
 
 # 📑 Table of Contents
 
-### 🇬🇧 English
+### [🇬🇧 English](#-english-documentation)
 - [Overview](#-overview)
 - [Features](#-features)
 - [How It Works](#-how-it-works)
@@ -35,7 +35,7 @@ A lightweight and secure bridge between your website and Telegram.
 - [Troubleshooting](#-troubleshooting)
 - [License](#-license)
 
-### 🇮🇷 فارسی
+### [🇮🇷 فارسی](-#persian-documentation)
 - [معرفی پروژه](#-معرفی-پروژه)
 - [قابلیت‌ها](#-قابلیت‌ها)
 - [نحوه عملکرد](#-نحوه-عملکرد)
