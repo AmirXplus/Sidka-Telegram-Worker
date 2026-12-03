@@ -35,7 +35,7 @@ A lightweight and secure bridge between your website and Telegram.
 - [Troubleshooting](#-troubleshooting)
 - [License](#-license)
 
-### [🇮🇷 فارسی](#-مستندات_فارسی)
+### [🇮🇷 فارسی](#-%D9%85%D8%B3%D8%AA%D9%86%D8%AF%D8%A7%D8%AA-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C)
 - [معرفی پروژه](#-معرفی-پروژه)
 - [قابلیت‌ها](#-قابلیت‌ها)
 - [نحوه عملکرد](#-نحوه-عملکرد)
